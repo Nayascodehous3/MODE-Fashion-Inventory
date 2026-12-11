@@ -573,3 +573,41 @@ td {
     font-size: 14px;
     line-height: 1.6;
 }
+/* MODE Navigation Improvements */
+
+[hidden] {
+    display: none !important;
+}
+
+.nav-link {
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#dynamicPage {
+    margin-top: 24px;
+}
+
+#categoryCards {
+    margin-top: 20px;
+}
+
+#categoryCards .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#dynamicPage .stat-card p {
+    margin: 10px 0;
+}
+
+#dynamicPage .table-container {
+    margin-top: 20px;
+}
+
+.compact-mode table th,
+.compact-mode table td {
+    padding: 6px 10px;
+    font-size: 13px;
+}

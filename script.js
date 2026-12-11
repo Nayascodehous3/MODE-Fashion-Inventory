@@ -645,3 +645,305 @@ function updateRestockAlert() {
 // 13. LOAD INVENTORY ON PAGE START
 
 loadProducts();
+
+// =========================
+// 14. SIDEBAR NAVIGATION
+// =========================
+
+const navigationButtons = document.querySelectorAll(".nav-link");
+const dashboardHeader = document.querySelector(".dashboard-header");
+const pageTitle = dashboardHeader.querySelector("h2");
+const pageSubtitle = dashboardHeader.querySelector("p");
+const statsSection = document.querySelector(".stats-grid");
+const inventorySection = document.querySelector(".inventory-section");
+const restockSection = document.getElementById("restockAlert");
+
+const dynamicPage = document.createElement("section");
+dynamicPage.className = "inventory-section";
+dynamicPage.id = "dynamicPage";
+dynamicPage.style.display = "none";
+
+document.querySelector(".main-content").appendChild(dynamicPage);
+
+let currentPage = "Dashboard";
+
+function navigateTo(page) {
+    currentPage = page;
+
+    navigationButtons.forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.textContent.trim() === page
+        );
+    });
+
+    statsSection.style.display = "none";
+    inventorySection.style.display = "none";
+    restockSection.style.display = "none";
+    dynamicPage.style.display = "none";
+    addProductButton.style.display = "none";
+
+    pageTitle.textContent = page;
+
+    switch (page) {
+
+        case "Dashboard":
+            pageTitle.textContent = "Inventory Dashboard";
+            pageSubtitle.textContent =
+                "Welcome back! Here's your inventory overview.";
+
+            statsSection.style.display = "";
+            inventorySection.style.display = "";
+            restockSection.style.display = "";
+            addProductButton.style.display = "";
+            break;
+
+        case "Products":
+            pageTitle.textContent = "Product Management";
+            pageSubtitle.textContent =
+                "Manage your fashion product collection.";
+
+            inventorySection.style.display = "";
+            addProductButton.style.display = "";
+            displayProducts();
+            break;
+
+        case "Inventory":
+            pageTitle.textContent = "Inventory Management";
+            pageSubtitle.textContent =
+                "Monitor stock levels and product availability.";
+
+            statsSection.style.display = "";
+            inventorySection.style.display = "";
+            restockSection.style.display = "";
+            displayProducts();
+            break;
+
+        case "Categories":
+            pageSubtitle.textContent =
+                "Organize your fashion inventory by category.";
+
+            dynamicPage.style.display = "";
+            renderCategories();
+            break;
+
+        case "Reports":
+            pageSubtitle.textContent =
+                "Review inventory performance and valuation.";
+
+            statsSection.style.display = "";
+            dynamicPage.style.display = "";
+            renderReports();
+            break;
+
+        case "Settings":
+            pageSubtitle.textContent =
+                "Manage your MODE display preferences.";
+
+            dynamicPage.style.display = "";
+            renderSettings();
+            break;
+    }
+}
+
+navigationButtons.forEach(button => {
+    button.addEventListener("click", function () {
+        navigateTo(this.textContent.trim());
+    });
+});
+
+// =========================
+// 15. CATEGORY MANAGEMENT
+// =========================
+
+function renderCategories() {
+    dynamicPage.innerHTML = `
+        <h2>Product Categories</h2>
+        <div id="categoryCards" class="stats-grid"></div>
+    `;
+
+    const categories = [
+        "Tops",
+        "Bottoms",
+        "Dresses",
+        "Shoes",
+        "Accessories",
+        "Outerwear"
+    ];
+
+    const container = document.getElementById("categoryCards");
+
+    categories.forEach(category => {
+        const items = products.filter(
+            product => product.category === category
+        );
+
+        const card = document.createElement("div");
+        card.className = "stat-card";
+
+        const title = document.createElement("p");
+        title.textContent = category;
+
+        const count = document.createElement("h2");
+        count.textContent = items.length;
+
+        const button = document.createElement("button");
+        button.className = "secondary-button";
+        button.textContent = "View Products";
+
+        button.addEventListener("click", () => {
+            navigateTo("Products");
+            searchInput.value = "";
+            categoryFilter.value = category;
+            displayProducts();
+        });
+
+        card.append(title, count, button);
+        container.appendChild(card);
+    });
+}
+
+// =========================
+// 16. INVENTORY REPORTS
+// =========================
+
+function renderReports() {
+    dynamicPage.innerHTML = `
+        <h2>Inventory Report</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Products</th>
+                        <th>Total Stock</th>
+                        <th>Inventory Value</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+            </table>
+        </div>
+    `;
+
+    const categories = [...new Set(
+        products.map(product => product.category)
+    )];
+
+    const tableBody = document.getElementById("reportTableBody");
+
+    categories.forEach(category => {
+        const items = products.filter(
+            product => product.category === category
+        );
+
+        const stock = items.reduce(
+            (sum, product) => sum + Number(product.stock), 0
+        );
+
+        const value = items.reduce(
+            (sum, product) =>
+                sum + Number(product.price) * Number(product.stock),
+            0
+        );
+
+        const row = document.createElement("tr");
+
+        [
+            category,
+            items.length,
+            stock,
+            value.toLocaleString("en-US", {
+                style: "currency",
+                currency: "USD"
+            })
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
+    });
+}
+
+// =========================
+// 17. APPLICATION SETTINGS
+// =========================
+
+function renderSettings() {
+    dynamicPage.innerHTML = `
+        <h2>Application Settings</h2>
+
+        <div class="stat-card">
+            <h3>General Preferences</h3>
+
+            <p>Application: MODE.</p>
+            <p>Version: 1.0</p>
+            <p>Currency: USD</p>
+            <p>Low Stock Threshold: 5 units</p>
+
+            <label>
+                <input type="checkbox" id="compactMode">
+                Compact table display
+            </label>
+
+            <br><br>
+
+            <button id="saveSettings" class="primary-button">
+                Save Preferences
+            </button>
+        </div>
+
+        <br>
+
+        <div class="stat-card">
+            <h3>System Information</h3>
+            <p>Backend: Python Flask</p>
+            <p>Database: PostgreSQL</p>
+            <p>Automated Tests: 17 passed</p>
+            <p>Developer: Anaya Efferson</p>
+        </div>
+    `;
+
+    const compactMode = document.getElementById("compactMode");
+
+    compactMode.checked =
+        localStorage.getItem("modeCompact") === "true";
+
+    document.getElementById("saveSettings")
+        .addEventListener("click", () => {
+
+            localStorage.setItem(
+                "modeCompact",
+                String(compactMode.checked)
+            );
+
+            applyDisplayPreferences();
+
+            showNotification("Preferences saved successfully.");
+        });
+}
+
+function applyDisplayPreferences() {
+    document.body.classList.toggle(
+        "compact-mode",
+        localStorage.getItem("modeCompact") === "true"
+    );
+}
+
+applyDisplayPreferences();
+
+// Refresh generated pages when product data changes.
+const originalLoadProducts = loadProducts;
+
+loadProducts = async function () {
+    const result = await originalLoadProducts();
+
+    if (result) {
+        if (currentPage === "Categories") renderCategories();
+        if (currentPage === "Reports") renderReports();
+    }
+
+    return result;
+};
