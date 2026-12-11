@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODE | Fashion Inventory System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h1>MODE.</h1>
+            <p>INVENTORY SYSTEM</p>
+        </div>
+
+        <nav>
+            <button class="nav-link active">Dashboard</button>
+            <button class="nav-link">Products</button>
+            <button class="nav-link">Inventory</button>
+            <button class="nav-link">Categories</button>
+            <button class="nav-link">Reports</button>
+            <button class="nav-link">Settings</button>
+        </nav>
+
+        <footer>MODE. &copy; 2026</footer>
+
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="main-content">
+
+        <!-- Dashboard Header -->
+        <header class="dashboard-header">
+
+            <div>
+                <h2>Inventory Dashboard</h2>
+                <p>Welcome back! Here's your inventory overview.</p>
+            </div>
+
+            <button id="addProductButton" class="primary-button">
+                + Add Product
+            </button>
+
+        </header>
+
+        <!-- Statistics Cards -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Products</p>
+                <h2 id="totalProducts">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Stock</p>
+                <h2 id="totalStock">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Low Stock</p>
+                <h2 id="lowStock">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Inventory Value</p>
+                <h2 id="inventoryValue">$0.00</h2>
+            </div>
+
+        </section>
+        <!-- RESTOCK REMINDER -->
+
+<div id="restockAlert" class="restock-alert" hidden>
+    <h3>Restock Reminder</h3>
+    <p id="restockMessage"></p>
+</div>
+        <!-- Product Inventory -->
+        <section class="inventory-section">
+
+            <h2>Product Inventory</h2>
+
+            <!-- Search and Filter -->
+            <div class="inventory-controls">
+
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                >
+
+                <select id="categoryFilter" aria-label="Filter by category">
+                    <option value="all">All Categories</option>
+                    <option value="Tops">Tops</option>
+                    <option value="Bottoms">Bottoms</option>
+                    <option value="Dresses">Dresses</option>
+                    <option value="Shoes">Shoes</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Outerwear">Outerwear</option>
+                </select>
+
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>SKU</th>
+                            <th>Category</th>
+                            <th>Size</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTableBody">
+
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                <h3>No products added yet</h3>
+                                <p>Add your first product to get started.</p>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+<!-- ADD PRODUCT MODAL -->
+
+<div id="productModal" class="modal" hidden>
+
+    <div class="modal-content"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modalTitle">
+
+        <div class="modal-header">
+
+            <div>
+                <h2 id="modalTitle">Add New Product</h2>
+                <p>Enter the details of your new inventory item.</p>
+            </div>
+
+            <button type="button"
+                    id="closeModal"
+                    class="close-button"
+                    aria-label="Close form">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="productForm">
+
+            <!-- Product Name -->
+            <div class="form-group">
+
+                <label for="productName">Product Name</label>
+
+                <input type="text"
+                       id="productName"
+                       placeholder="e.g. Satin Maxi Dress"
+                       required>
+
+            </div>
+
+            <div class="form-grid">
+
+                <!-- SKU -->
+                <div class="form-group">
+
+                    <label for="productSKU">SKU</label>
+
+                    <input type="text"
+                           id="productSKU"
+                           placeholder="e.g. DRS-BLK-S-001"
+                           required>
+
+                </div>
+
+                <!-- Category -->
+                <div class="form-group">
+
+                    <label for="productCategory">Category</label>
+
+                    <select id="productCategory" required>
+
+                        <option value="">Select Category</option>
+                        <option value="Tops">Tops</option>
+                        <option value="Bottoms">Bottoms</option>
+                        <option value="Dresses">Dresses</option>
+                        <option value="Shoes">Shoes</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Outerwear">Outerwear</option>
+
+                    </select>
+
+                </div>
+
+                <!-- Size -->
+                <div class="form-group">
+
+                    <label for="productSize">Size</label>
+
+                    <input type="text"
+                           id="productSize"
+                           placeholder="e.g. S, 8, or One Size"
+                           required>
+
+                </div>
+
+                <!-- Color -->
+                <div class="form-group">
+
+                    <label for="productColor">Color</label>
+
+                    <input type="text"
+                           id="productColor"
+                           placeholder="e.g. Black"
+                           required>
+
+                </div>
+
+                <!-- Price -->
+                <div class="form-group">
+
+                    <label for="productPrice">Price ($)</label>
+
+                    <input type="number"
+                           id="productPrice"
+                           placeholder="0.00"
+                           min="0"
+                           step="0.01"
+                           required>
+
+                </div>
+
+                <!-- Stock Quantity -->
+                <div class="form-group">
+
+                    <label for="productStock">Stock Quantity</label>
+
+                    <input type="number"
+                           id="productStock"
+                           placeholder="0"
+                           min="0"
+                           step="1"
+                           required>
+
+                </div>
+
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+
+                <label for="productDescription">
+                    Product Description
+                </label>
+
+                <textarea id="productDescription"
+                          rows="3"
+                          placeholder="Enter product description...">
+                </textarea>
+
+            </div>
+
+            <!-- Form Buttons -->
+            <div class="modal-actions">
+
+                <button type="button"
+                        id="cancelButton"
+                        class="secondary-button">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-button">
+                    Save Product
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+<!-- NOTIFICATION MESSAGE -->
+
+<div
+    id="notification"
+    class="notification"
+    role="status"
+    aria-live="polite"
+    hidden>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
